@@ -71,7 +71,7 @@ class IntelliLoanEvaluatorAutonome:
         output_file = reports_dir / "ragas_pipeline_benchmarks.csv"
         with open(output_file, "w", encoding="utf-8") as f:
             f.write(str(response.content))
-        logger.info(f"💾 Custom compliance benchmarks archived successfully at: {output_file}")
+        logger.info(f" Custom compliance benchmarks archived successfully at: {output_file}")
 
 if __name__ == "__main__":
     # Test record mapping client 100002 actual outputs

@@ -87,7 +87,7 @@ class PolicyIngestor:
             chunks = text_splitter.split_text(raw_text)
             logger.info(f"Policy split into {len(chunks)} contextual text chunks.")
 
-            # 4. Store in ChromaDB database using Gemini embeddings
+            # 4. Store in ChromaDB database 
             logger.info(f"Persisting vectors to {self.db_path}...")
             
             Chroma.from_texts(

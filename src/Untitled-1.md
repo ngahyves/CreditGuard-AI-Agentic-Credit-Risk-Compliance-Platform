@@ -483,7 +483,13 @@ src.pipelines.main_low.py
 ==>Dockerfile, docker compose, dockerignore
 22. Dockerfile et docker-compose.yaml qui intègre tous les services
 
-23. github et CI/CD
+23. Tests unitaires avec pytest
+
+24. Dashboard streamlit: src/api/streamlit_app.py
+* lancement
+==> streamlit run src/api/streamlit_app.py
+
+25. github et CI/CD
 
 * Creation de .github/workflows/pipeline.yml
 ==>L'objectif est qu'à chaque fois que tu fais un git push, GitHub vérifie automatiquement ton code
@@ -553,7 +559,7 @@ Clique sur Créer.
 
 * Vérifier la CI/CD
 
-# GCP
+# GCP (à apprendre)
 ```
  https://intelliloan-api-857396236875.northamerica-northeast1.run.app/docs
 
@@ -561,7 +567,7 @@ Clique sur Créer.
 
 
 
-# dvc
+# dvc (à apprendre)
 
 * Étape 1 : Création du "Coffre-fort" (Le Remote Local)
 On va créer un dossier en dehors de ton projet Git qui servira de serveur de stockage.

@@ -46,19 +46,19 @@ class IntelliLoanAgent:
         self.predictor = IntelliLoanPredictor(config)
         self.interpreter = IntelliLoanInterpreter()
 
-        # Secure Groq Cloud connection for high-speed narrative synthesis (Llama 3.1)
+        # Secure Groq Cloud connection for high-speed narrative synthesis (openai/gpt-oss-20b)
         groq_key = os.getenv("GROQ_API_KEY")
         if not groq_key:
             raise ValueError("Missing GROQ_API_KEY inside your .env configuration file.")
             
         self.llm = ChatGroq(
-            model="llama-3.1-8b-instant", 
+            model="openai/gpt-oss-20b", 
             groq_api_key=groq_key,
             temperature=0.2
         )
         
 
-        embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+        embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2") # SBERT
         self.vector_db = Chroma(
             persist_directory=str(self.root / "data/vectorstore"),
             embedding_function=embeddings,

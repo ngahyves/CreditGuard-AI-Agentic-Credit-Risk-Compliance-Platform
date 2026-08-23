@@ -139,7 +139,7 @@ This table proves that "Good" borrowers have the same probability of being appro
 * Consistent Accuracy: The model maintains a stable accuracy (~69%) across both groups, ensuring that the risk prediction is equally reliable for every applicant.
 * Strategic Outcome: This model is now ready for deployment. It satisfies both the Risk Department (by maintaining predictive power) and the Compliance Department (by eliminating discriminatory gaps). 
 
-The optimizer technically achieved near-perfect parity — but by collapsing **both** groups' approval rates to ~0.5%, effectively rejecting nearly all applicants regardless of gender. **This version was not deployed.** The result is documented as a case study in over-constrained fairness optimization: closing a fairness gap without a paired business-viability constraint can produce a technically "fair" but commercially unusable model. Flagged as a known limitation and a target for future iteration — pairing `ThresholdOptimizer` with an explicit minimum approval-rate floor.
+The optimizer technically achieved near-perfect parity — but **This version was not deployed.** The result is documented as a case study in over-constrained fairness optimization: closing a fairness gap without a paired business-viability constraint can produce a technically "fair" but commercially unusable model. Flagged as a known limitation and a target for future iteration — pairing `ThresholdOptimizer` with an explicit minimum approval-rate floor.
 
 
 ---
