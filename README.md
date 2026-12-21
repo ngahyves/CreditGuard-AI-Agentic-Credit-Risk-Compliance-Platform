@@ -114,10 +114,12 @@ probabilities are **artificially inflated toward 1**.
 reproduced — original split, unsupervised enrichment, sanitize,
 scale_pos_weight):
 
-| Brier (raw, miscalibrated) | **0.154** | [N test] | test (never seen) | `brier_score_loss` |
-| Brier (Platt) | **0.067** | [N test] | test (never seen) | Platt on logits, 20% holdout |
-| Brier (Isotonic) | 0.067 | [N test] | test | Isotonic, 20% holdout |
-| Naive (predict the base rate) | 0.074 | [N test] | test | baseline |
+| Method | AUC | Gini | KS | PR-AUC | Brier |
+|---|---:|---:|---:|---:|---:|
+| Naive (base rate) | — | — | — | — | 0.0742 |
+| **Raw** (scale_pos_weight) | 0.7717 | 0.5433 | 0.4115 | 0.2611 | **0.18** ⚠️ |
+| **Platt** (logits, 20% holdout) | 0.7717 | 0.5433 | 0.4115 | 0.2611 | **0.0670** ✅ |
+| Isotonic (20% holdout) | 0.7710 | 0.5420 | 0.4058 | 0.2613 | 0.0670 |
 
 **Decision**: **Platt selected**. Brier 0.154 → **0.067** (−56%, better than
 the naive model at 0.074), **AUC/Gini/KS/PR-AUC strictly unchanged** — the ranking
