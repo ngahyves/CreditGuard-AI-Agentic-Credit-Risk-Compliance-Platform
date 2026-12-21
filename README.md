@@ -99,6 +99,35 @@ MLflow's Model Registry (Staging → Production transition).
 > ![alt text](reports/figures/model_benchmarking.png)
 ![alt text](reports/figures/shap_global_importance.png)
 
+#### Calibration diagnosis — `scale_pos_weight` miscalibration
+
+**Symptom**: The model's Brier score (0.154) is **worse than the naive baseline**
+(0.074 — predicting a base rate of 8% for everyone). The AUC is good
+(0.772), the Gini is good (0.543), the KS is good (0.412) — the **ranking** is good
+but the **probabilities are not P(default)**.
+
+**Reason**: `scale_pos_weight = 11.5` (ratio 0/1) is a training parameter,
+not a calibration. It shifts the log-odds by `log(11.5) ≈ 2.44` → The
+probabilities are **artificially inflated toward 1**.
+
+**Diagnosis** (script `file_test.py`, exact training pipeline
+reproduced — original split, unsupervised enrichment, sanitize,
+scale_pos_weight):
+
+| Brier (raw, miscalibrated) | **0.154** | [N test] | test (never seen) | `brier_score_loss` |
+| Brier (Platt) | **0.067** | [N test] | test (never seen) | Platt on logits, 20% holdout |
+| Brier (Isotonic) | 0.067 | [N test] | test | Isotonic, 20% holdout |
+| Naive (predict the base rate) | 0.074 | [N test] | test | baseline |
+
+**Decision**: **Platt selected**. Brier 0.154 → **0.067** (−56%, better than
+the naive model at 0.074), **AUC/Gini/KS/PR-AUC strictly unchanged** — the ranking
+is preserved. Isotonic yields the same Brier but **slightly degrades** the
+ranking (AUC 0.7717 → 0.7710) — Platt is the conservative choice.
+
+**Platt Method**: logistic regression on the model’s **logits**
+(not on the probabilities), fitted to a 20% holdout set of the training data **not seen**
+by the model. Monotonic → the ranking does not change.
+
 ### 4. Responsible AI: Bias Mitigation & XAI
 
 **Situation:** Baseline model decisions showed a substantial selection rate gap by gender — **42.84%** approval rate for male applicants vs. **27.48%** for female applicants, a **15.36-point disparity** flagged during the fairness audit phase (selection rates also profiled across housing type and income type).
@@ -292,6 +321,9 @@ This project intentionally documents what didn't work as well as what did:
 
 - **Fairness mitigation** technically closed the selection-rate gap but collapsed approval rates to ~0.5% — not deployed. Next step: re-run `ThresholdOptimizer` with a paired minimum-approval-rate constraint.
 - **LLM-as-judge evaluation** currently validated on a single test case, not a representative batch. Next step: run the evaluator across 20–30 real generated memos to establish a statistically meaningful confidence interval.
+- **No calibration in training** — the credit_score is a ranking score,
+  not a P(default). Thresholds 700/400 were tuned on miscalibrated
+  probabilities — re-tune after Platt.
 - **API P95 latency (~10s)** is currently dominated by SHAP's background sample size. Next step: reduce background sample to ~10 examples and re-benchmark.
 - **A/B test** shows the uniform threshold strategy outperforms naive risk-tiering under the current cost structure — worth revisiting if unit economics assumptions change.
 - **PCA applied to a mixed numerical/categorical feature space** ahead of KMeans is a known simplification; a more rigorous approach (FAMD/MCA) is a candidate future improvement.
